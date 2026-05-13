@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>FN Overlay</title>
+
+<style>
+body {
+  margin: 0;
+  background: transparent;
+  font-family: Arial;
+  color: white;
+}
+
+.box {
+  position: absolute;
+  top: 50px;
+  left: 50px;
+  background: rgba(0,0,0,0.6);
+  padding: 20px;
+  border-radius: 12px;
+  width: 300px;
+}
+
+.title {
+  font-size: 20px;
+  font-weight: bold;
+  margin-bottom: 10px;
+}
+
+.item {
+  margin: 5px 0;
+}
+
+.leaderboard {
+  margin-top: 15px;
+  font-size: 14px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="box">
+  <div class="title">🏆 Fortnite Stats</div>
+
+  <div class="item">Top: <span id="rank">-</span></div>
+  <div class="item">Points: <span id="points">-</span></div>
+  <div class="item">Games: <span id="games">-</span></div>
+
+  <div class="leaderboard">
+    <b>Leaderboard</b>
+    <div id="board"></div>
+  </div>
+</div>
+
+<script>
+const PLAYER = "TON_PSEUDO_ICI";
+const COMP = "TON_TOURNOI_ICI";
+
+async function loadData() {
+  try {
+    const res = await fetch(`https://fnapi.osirion.gg/api/player?name=${PLAYER}&competition=${COMP}`);
+    const data = await res.json();
+
+    document.getElementById("rank").innerText = data.rank ?? "-";
+    document.getElementById("points").innerText = data.points ?? "-";
+    document.getElementById("games").innerText = data.gamesPlayed ?? "-";
+
+    // leaderboard (si dispo dans l’API)
+    if (data.leaderboard) {
+      document.getElementById("board").innerHTML =
+        data.leaderboard.slice(0, 5).map(p =>
+          `${p.rank}. ${p.name} - ${p.points} pts`
+        ).join("<br>");
+    }
+
+  } catch (e) {
+    console.log("API error", e);
+  }
+}
+
+loadData();
+setInterval(loadData, 5000);
+</script>
+
+</body>
+</html>
